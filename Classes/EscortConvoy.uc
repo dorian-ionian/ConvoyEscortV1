@@ -14,6 +14,7 @@ var array<vector> Waypoints;
 var int NextWp;
 var float TotalRoute;
 var float Progress;        // 0..1
+var float LastLoggedProgress;
 var int StuckTicks;
 var vector LastPos;
 
@@ -33,7 +34,7 @@ function Timer()
 
 function MoveAlong()
 {
-    local vector D, Step, TryStep;
+    local vector D, Step;
     local float Speed;
     local ConvoyEscortGame G;
 
@@ -60,35 +61,10 @@ function MoveAlong()
         D.Z = 0;
     }
 
+    // The orb is a non-colliding energy payload - it glides over terrain.
     Speed = G.GetConvoySpeedScale(self) * ConvoyEscortGame(Level.Game).ConvoySpeed;
     Step = Normal(D) * (Speed * 0.25);
-
-    if (Move(Step))
-    {
-        StuckTicks = 0;
-    }
-    else
-    {
-        TryStep = Step + vect(0, 0, 70);
-        if (Move(TryStep))
-            StuckTicks = 0;
-        else
-        {
-            TryStep = Step - vect(0, 0, 50);
-            if (Move(TryStep))
-                StuckTicks = 0;
-            else
-            {
-                StuckTicks++;
-                if (StuckTicks >= 6)
-                {
-                    // jammed - nudge through (up and forward)
-                    StuckTicks = 0;
-                    SetLocation(Location + Step + vect(0, 0, 90));
-                }
-            }
-        }
-    }
+    Move(Step);
 
     if (TotalRoute > 1)
         Progress = 1.0 - (VSize(Waypoints[Waypoints.Length - 1] - Location) / TotalRoute);
@@ -124,11 +100,10 @@ function TakeDamage(int Damage, Pawn instigatedBy, vector hitlocation, vector mo
 
 defaultproperties
 {
-     bCollideWorld=True
-     bCollideActors=True
-     bBlockActors=True
+     bCollideWorld=False
+     bCollideActors=False
+     bBlockActors=False
      bProjTarget=True
-     bNetTemporary=False
      DrawType=DT_Sprite
      Texture=Texture'Engine.WhiteTexture'
      DrawScale=2.500000

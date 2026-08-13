@@ -218,7 +218,7 @@ function StartRound()
 
     if (Convoy != None)
         Convoy.Destroy();
-    Convoy = Spawn(class'EscortConvoy', Self,, BaseA + vect(0, 0, 120));
+    Convoy = Spawn(class'EscortConvoy', Self,, BaseA + vect(0, 0, 220));
     if (Convoy == None)
     {
         log("ConvoyEscort: could not spawn convoy!", 'ConvoyEscortV1');
@@ -291,6 +291,13 @@ function ConvoyMoved(EscortConvoy C)
         return;
     // repair by nearby attackers (also keeps heal ticking while moving)
     RepairConvoy(C);
+    // progress telemetry: log every 10% so test runs can verify movement
+    if (C.Progress - C.LastLoggedProgress >= 0.1)
+    {
+        C.LastLoggedProgress = C.Progress;
+        log("ConvoyEscort: convoy progress " $ int(C.Progress * 100) $ "% at " $ C.Location
+            $ " (hp " $ int(C.Health) $ "/" $ int(C.HealthMax) $ ")", 'ConvoyEscortV1');
+    }
     Pct = C.Health / C.HealthMax;
     if (Pct < 0.25 && !bAnn25)
     {
